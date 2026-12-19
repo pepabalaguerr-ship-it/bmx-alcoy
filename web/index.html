@@ -266,9 +266,10 @@ footer{background:var(--navy);color:#dbe7f4;padding:28px 22px}footer .foot{max-w
   const timeout=setTimeout(()=>controller.abort(),12000);
   try{
     const response=await fetch(alreadyCounted?counterUrl+'/':counterUrl+'/up',{cache:'no-store',signal:controller.signal});
-    if(!response.ok)throw new Error('counter unavailable');
+    if(!response.ok)throw new Error('counter unavailable: HTTP '+response.status);
     const data=await response.json();
-    if(!Number.isSafeInteger(data.count)||data.count<0)throw new Error('invalid count');
+    const count=typeof data.count==='number'?data.count:data.value;
+    if(!Number.isSafeInteger(count)||count<0)throw new Error('invalid count response');
     if(!alreadyCounted){
       try{
         localStorage.setItem(countedKey,'true');
@@ -276,7 +277,7 @@ footer{background:var(--navy);color:#dbe7f4;padding:28px 22px}footer .foot{max-w
         console.warn('Visitor counter could not remember this browser.',error);
       }
     }
-    total.textContent=new Intl.NumberFormat('es-ES').format(baseline+data.count);
+    total.textContent=new Intl.NumberFormat('es-ES').format(baseline+count);
   }catch(error){
     console.error('Visitor counter request failed.',error);
     total.textContent='—';
