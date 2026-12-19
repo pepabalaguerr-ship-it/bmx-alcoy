@@ -254,8 +254,9 @@ footer{background:var(--navy);color:#dbe7f4;padding:28px 22px}footer .foot{max-w
   const counter=document.getElementById('visitor-counter');
   const total=document.getElementById('visitor-total');
   const baseline=100;
-  const counterUrl='https://api.counterapi.dev/v1/bmx-alcoy-club/website-visitors';
-  const countedKey='bmx-alcoy-visitor-counted-v1';
+  const counterUrl='https://countapi.mileshilliard.com/api/v1';
+  const counterKey='bmx-alcoy-website-visitors-2026-7f4a9d';
+  const countedKey='bmx-alcoy-visitor-counted-countapi-v1';
   let alreadyCounted=false;
   try{
     alreadyCounted=localStorage.getItem(countedKey)==='true';
@@ -265,10 +266,12 @@ footer{background:var(--navy);color:#dbe7f4;padding:28px 22px}footer .foot{max-w
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),12000);
   try{
-    const response=await fetch(alreadyCounted?counterUrl+'/':counterUrl+'/up',{cache:'no-store',signal:controller.signal});
+    const endpoint=alreadyCounted?'get':'hit';
+    const response=await fetch(`${counterUrl}/${endpoint}/${counterKey}`,{cache:'no-store',signal:controller.signal});
     if(!response.ok)throw new Error('counter unavailable: HTTP '+response.status);
     const data=await response.json();
-    const count=typeof data.count==='number'?data.count:data.value;
+    const rawCount=data.value??data.count;
+    const count=typeof rawCount==='number'?rawCount:typeof rawCount==='string'&&rawCount.trim()?Number(rawCount):NaN;
     if(!Number.isSafeInteger(count)||count<0)throw new Error('invalid count response');
     if(!alreadyCounted){
       try{
