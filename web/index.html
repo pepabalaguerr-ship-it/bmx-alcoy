@@ -94,7 +94,7 @@ footer{background:var(--navy);color:#dbe7f4;padding:28px 22px}footer .foot{max-w
 <div class="topbar"><div class="topinner"><span>CLUB CICLISTA BMX ALCOY</span><span><a href="mailto:bmxalcoy@gmail.com">bmxalcoy@gmail.com</a></span></div></div>
 <header><div class="head">
 <a class="brand" href="https://bmx-alcoy.netlify.app/#" onclick="showPage('inicio');return false"><img src="./Club_BMX_Alcoy_files/logo-bmx-alcoy-crop.png" alt="Logo BMX Alcoy"><span>CLUB CICLISTA<small>BMX ALCOY</small></span></a>
-<div class="visitor-counter" id="visitor-counter" role="status" title="Visitantes desde la activación del contador; cada navegador se cuenta una vez mientras conserve la cookie."><strong id="visitor-total">105</strong><span>Visualizaciones</span></div>
+<div class="visitor-counter" id="visitor-counter" role="status" title="Contador iniciado en 100; cada navegador se cuenta una vez mientras conserve sus datos locales."><strong id="visitor-total">100</strong><span>Visualizaciones</span></div>
 <button class="nav-toggle" aria-expanded="false" onclick="const n=document.getElementById('nav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">☰ Menú</button>
 <nav id="nav" class="main-nav">
 <button class="active" data-go="inicio">Inicio</button>
@@ -253,12 +253,17 @@ footer{background:var(--navy);color:#dbe7f4;padding:28px 22px}footer .foot{max-w
 (async function loadVisitorTotal(){
   const counter=document.getElementById('visitor-counter');
   const total=document.getElementById('visitor-total');
+  const baseline=100;
+  const counterUrl='https://api.counterapi.dev/v1/bmx-alcoy-club/website-visitors';
+  const countedKey='bmx-alcoy-visitor-counted-v1';
   try{
-    const response=await fetch('/api/visitors',{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const alreadyCounted=localStorage.getItem(countedKey)==='true';
+    const response=await fetch(alreadyCounted?counterUrl+'/':counterUrl+'/up',{cache:'no-store',signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error('counter unavailable');
     const data=await response.json();
-    if(!Number.isSafeInteger(data.total)||data.total<0)throw new Error('invalid count');
-    total.textContent=new Intl.NumberFormat('es-ES').format(data.total);
+    if(!Number.isSafeInteger(data.count)||data.count<0)throw new Error('invalid count');
+    if(!alreadyCounted)localStorage.setItem(countedKey,'true');
+    total.textContent=new Intl.NumberFormat('es-ES').format(baseline+data.count);
   }catch{
     total.textContent='—';
     counter.title='Contador de visitantes temporalmente no disponible';
